@@ -1,0 +1,69 @@
+/* Прелоудер «Бархатный занавес» — раскадровка в docs/preloader-storyboard.md */
+html[data-pl=skip] .pl{display:none}
+html[data-pl=on]{overflow:hidden}
+.pl{position:fixed;inset:0;z-index:100;overflow:hidden;background:#12020490;pointer-events:auto;contain:strict}
+.pl.done{display:none}
+.pl-back{position:absolute;inset:0;background:radial-gradient(90% 70% at 50% 110%,#5a0f18 0%,#1a0306 70%);transition:opacity .6s}
+.pl-sideL,.pl-sideR{position:absolute;top:0;bottom:0;width:calc(50% + 2px);will-change:transform,filter;filter:drop-shadow(0 0 22px #000c)}
+.pl-sideL{left:0}.pl-sideR{right:0}
+.pl-half{position:absolute;inset:0;
+  background-color:#4a0b12;
+  background-image:
+    linear-gradient(90deg,#24040a 0%,#5c111b 18%,#8a2030 30%,#6b1420 42%,#3a070d 58%,#5c111b 74%,#7c1a29 86%,#2c050b 100%);
+  background-size:var(--fold,72px) 100%;background-repeat:repeat-x}
+.pl-sideL .pl-half{background-position:left top}.pl-sideR .pl-half{background-position:right top}
+/* световой слой: рампа снизу и тень сверху */
+.pl-half::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,#0009 0%,#0000 30%,#0000 62%,rgba(255,170,90,calc(var(--glow,0)*.38)) 100%),
+  linear-gradient(90deg,rgba(255,220,160,calc(var(--sheen,0)*.10)),#0000 40%,#0000 60%,rgba(255,220,160,calc(var(--sheen,0)*.10)));mix-blend-mode:screen}
+.pl-half::before{content:"";position:absolute;inset:0;pointer-events:none;background:#000;opacity:calc(1 - var(--glow,0)*.9)}
+/* золотая кайма по кромке */
+.pl-trim{position:absolute;top:0;bottom:0;width:10px;background:linear-gradient(90deg,#7a5323,#e6c487 45%,#9c6d33);opacity:calc(var(--glow,0)*.9)}
+.pl-sideL .pl-trim{right:0}.pl-sideR .pl-trim{left:0}
+/* ламбрекен с рюшем */
+.pl-val{position:absolute;top:0;left:-2%;right:-2%;height:clamp(70px,12vh,120px);will-change:transform;z-index:3;
+  background:repeating-linear-gradient(90deg,#3a070d 0 16px,#7a1a26 26px,#4a0b12 40px,#2a0509 52px);
+  box-shadow:0 10px 30px #000b}
+.pl-val::after{content:"";position:absolute;left:0;right:0;bottom:-26px;height:28px;
+  background:radial-gradient(circle at 26px 0,#5c111b 25px,transparent 26px) 0 0/52px 28px repeat-x;filter:drop-shadow(0 4px 4px #0008)}
+.pl-fringe{position:absolute;left:0;right:0;bottom:-4px;height:8px;background:repeating-linear-gradient(90deg,#d9b277 0 3px,#7a5323 3px 6px);z-index:1}
+.pl-sub{position:absolute;left:0;right:0;top:calc(34% + clamp(44px,9vw,124px));text-align:center;font-family:var(--f-head);font-style:italic;color:#d9b277;font-size:clamp(18px,2.2vw,26px);z-index:4;opacity:0;will-change:opacity,transform}
+/* канат-индикатор и рампа */
+.pl-rope{position:absolute;left:50%;bottom:72px;width:min(320px,60vw);height:3px;transform:translateX(-50%);background:#d9b27733;border-radius:2px;z-index:4;overflow:hidden}
+.pl-rope i{display:block;height:100%;width:0;background:linear-gradient(90deg,#9c6d33,#f0d49a);box-shadow:0 0 10px #f0d49a}
+.pl-foot{position:absolute;left:0;right:0;bottom:0;height:40px;display:flex;justify-content:space-around;align-items:flex-end;padding:0 6vw 10px;z-index:4;background:linear-gradient(#0000,#0a0102)}
+.pl-bulb{width:14px;height:14px;border-radius:50%;background:#3a2a1a;transition:none}
+.pl-bulb.on{background:#fff4d6;box-shadow:0 0 12px 4px #ffcf7a,0 -30px 60px 18px #ffb35a55}
+.pl-ui{position:absolute;right:max(3vw,12px);bottom:54px;display:flex;gap:8px;z-index:5}
+.pl-ui button{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid #d9b277;background:#2a0509cc;color:#f3dfb4;font-weight:600;font-size:14px}
+.pl-ui button:hover{background:#4a0b12}
+.pl.opening .pl-ui,.pl.opening .pl-rope{opacity:0;transition:opacity .25s}
+#page{transform-origin:50% 30%}
+@media (max-width:600px){.pl-ui{left:0;right:0;justify-content:center;bottom:52px}.pl-rope{bottom:110px}}
+
+
+/* логотип собирается на занавесе: пятно света → сердце → звезда → название */
+.pl-logo{--big:1.5;position:absolute;left:50%;top:44%;width:min(330px,72vw);z-index:6;transform:translate(-50%,-50%) scale(var(--big));will-change:transform}
+@media (max-width:600px){.pl-logo{--big:1.05}}
+.pl-oval{position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,#fbf0d6,#f3dfb4 78%,#e9cf99);opacity:0;
+  border:3px solid rgba(184,138,74,var(--frame,0));box-shadow:0 30px 80px #000a,0 0 90px 20px rgba(255,214,140,.25);will-change:transform,opacity}
+.pl-oval::after{content:"";position:absolute;inset:6px;border-radius:50%;border:1.5px solid rgba(184,138,74,var(--frame,0))}
+.pl-art{position:relative;padding:21px 25px;width:100%}
+.pl-art img{position:absolute;left:25px;top:21px;width:calc(100% - 50px);height:auto;opacity:0;will-change:transform,opacity}
+.pl-art .l-heart{position:relative;left:0;top:0;width:100%;display:block}
+.l-heart{transform-origin:50% 60%}
+.l-star{transform-origin:47.6% 54.5%}
+.l-text{--wipe:-15%;-webkit-mask:linear-gradient(90deg,#000 calc(var(--wipe) - 14%),transparent var(--wipe));mask:linear-gradient(90deg,#000 calc(var(--wipe) - 14%),transparent var(--wipe))}
+.pl-flash{position:absolute;left:47.6%;top:54.5%;width:160px;height:160px;margin:-80px 0 0 -80px;border-radius:50%;opacity:0;pointer-events:none;
+  background:radial-gradient(closest-side,#fff8e0,#ffd27acc 35%,#ffd27a00);mix-blend-mode:screen}
+.pl-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:7}
+.pl-sub{top:calc(44% + min(170px,30vw))}
+.pl.opening .pl-sub{opacity:0!important}
+/* видео-занавес поверх CSS-штор: появляется, когда ролик готов */
+.pl-video{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .45s;pointer-events:none}
+.pl-vsrc{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.pl.vid .pl-video{opacity:1}
+.pl.vid .pl-sideL,.pl.vid .pl-sideR{opacity:0;transition:opacity .45s}
+
+/* верхний ламбрекен в заставке убран: остаются только основные шторы */
+.pl-val{display:none}

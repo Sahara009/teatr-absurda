@@ -1,0 +1,110 @@
+// Для разработки используется SQLite (файл prisma/dev.db).
+// Для продакшена поменяйте provider на "postgresql" и DATABASE_URL в .env.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Product {
+  id          Int         @id @default(autoincrement())
+  slug        String      @unique
+  title       String
+  category    String // acc | suit | out
+  description String      @default("")
+  details     String      @default("") // состав, уход, размеры — по строке на пункт
+  price       Int // в рублях
+  oldPrice    Int?
+  images      String      @default("[]") // JSON-массив путей к фото
+  sizes       String      @default("") // через запятую: "XS-S,M-L" ; пусто = без размера
+  stock       Int         @default(1)
+  weight      Int         @default(800) // граммы, для расчёта СДЭК
+  badge       String?
+  style       String      @default("") // фасон: «Сердце-обвес средний», «Косметичка малая»…
+  unique      Boolean     @default(false) // вещь в единственном экземпляре: после продажи уходит в архив
+  published   Boolean     @default(true)
+  sort        Int         @default(0)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  orderItems  OrderItem[]
+  requests    CustomRequest[]
+}
+
+model Order {
+  id            Int         @id @default(autoincrement())
+  accessKey     String      @default(cuid()) // ключ для ссылки покупателя на заказ
+  status        String      @default("new") // new | awaiting_payment | paid | shipped | delivered | cancelled
+  customerName  String
+  phone         String
+  email         String
+  comment       String      @default("")
+  city          String
+  cityCode      Int
+  deliveryType  String // pvz | door
+  pvzCode       String?
+  pvzAddress    String?
+  address       String?
+  tariffCode    Int
+  deliveryPrice Int
+  deliveryDays  String?
+  itemsTotal    Int
+  total         Int
+  paymentId     String?
+  paymentStatus String?
+  cdekUuid      String?
+  cdekNumber    String?
+  cdekError     String?
+  adminNote     String      @default("")
+  consentAt     DateTime? // когда покупатель дал согласие на обработку персональных данных
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  items         OrderItem[]
+}
+
+model OrderItem {
+  id        Int      @id @default(autoincrement())
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId   Int
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productId Int?
+  title     String
+  size      String   @default("")
+  price     Int
+  qty       Int
+  image     String   @default("")
+}
+
+// Заявка «Сшить похожую на заказ»
+model CustomRequest {
+  id        Int      @id @default(autoincrement())
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productId Int?
+  style     String   @default("")
+  name      String
+  contact   String // телефон, Telegram или e-mail
+  wishes    String   @default("")
+  status    String   @default("new") // new | talk | work | done | declined
+  adminNote String   @default("")
+  consentAt DateTime
+  createdAt DateTime @default(now())
+}
+
+// Где купить вживую: маркеты (с датами) и постоянные точки
+model OfflinePlace {
+  id        Int       @id @default(autoincrement())
+  title     String
+  kind      String    @default("market") // market | shop
+  city      String    @default("")
+  address   String    @default("")
+  dateFrom  DateTime?
+  dateTo    DateTime?
+  hours     String    @default("") // «12:00–20:00» или «ежедневно 10–22»
+  link      String    @default("")
+  note      String    @default("")
+  published Boolean   @default(true)
+  sort      Int       @default(0)
+  createdAt DateTime  @default(now())
+}
