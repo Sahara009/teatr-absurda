@@ -86,3 +86,20 @@ npm run dev
 - **Оферта и политика**: заменить шаблоны в `src/app/(shop)/offer` и `src/app/(shop)/privacy`.
 - **Хостинг**: VPS в России (Timeweb Cloud, Selectel и т. п.), база PostgreSQL —
   в `prisma/schema.prisma` поменять `provider` на `postgresql`. Сборка: `npm run build && npm start`.
+
+## Показать заказчице: Vercel + Neon (бесплатно)
+
+Сайт работает с базой данных, поэтому GitHub Pages (только статичные страницы) не подходит.
+Для показа используем Vercel (хостинг Next.js) и Neon (PostgreSQL) — оба бесплатные.
+
+- Локально всё как раньше: SQLite, `prisma/schema.prisma`.
+- На Vercel сборка идёт через скрипт `vercel-build`: берёт `prisma/schema.postgres.prisma`,
+  создаёт таблицы в Neon, заполняет каталог (`prisma/seed.ts`, повторный запуск ничего не дублирует) и собирает сайт.
+- Если меняете модели в `schema.prisma` — повторите изменения в `schema.postgres.prisma`.
+
+Переменные окружения на Vercel (Settings → Environment Variables):
+`ADMIN_PASSWORD`, `ADMIN_SECRET`, `SITE_URL` (адрес сайта на vercel.app), `CDEK_API=mock`.
+`DATABASE_URL` и `DATABASE_URL_UNPOOLED` Vercel добавит сам, когда подключите Neon.
+
+Ограничение показа: фото, загруженные через админку, на Vercel не сохраняются
+(там нельзя писать файлы на диск). Для боевого сайта — VPS (см. выше) или хранилище вроде Vercel Blob.

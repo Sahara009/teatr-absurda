@@ -22,6 +22,19 @@ const NOTES = [
   "Тихий час на палубе. Тепло телу и душе.",
 ];
 
+// комплекты из кремового канваса: жакеты с рукавами-фонариками, брюки, шляпы-кораблики (public/collection/sets)
+const SETS = [
+  { src: "/collection/sets/set-01.webp", w: 750, h: 1000, alt: "Девушка в шляпе-кораблике и кремовом комплекте у дерева" },
+  { src: "/collection/sets/set-03.webp", w: 1013, h: 760, alt: "Кремовый жакет с рукавами-фонариками, длинные тёмные волосы" },
+  { src: "/collection/sets/set-02.webp", w: 750, h: 1000, alt: "Девушка в кремовом комплекте оглядывается на лестнице" },
+  { src: "/collection/sets/set-04.webp", w: 750, h: 1000, alt: "Шляпа-кораблик и объёмные рукава, руки в стороны" },
+  { src: "/collection/sets/set-07.webp", w: 1013, h: 760, alt: "Рукава-фонарики крупным планом, профиль девушки" },
+  { src: "/collection/sets/set-05.webp", w: 750, h: 1000, alt: "Девушка в кремовом комплекте в высокой траве" },
+  { src: "/collection/sets/set-06.webp", w: 1014, h: 760, alt: "Жакет со шляпой-бантом, девушка держит прядь волос" },
+  { src: "/collection/sets/set-09.webp", w: 750, h: 1000, alt: "Комплект с брюками-фонариками и шляпой у старого дерева" },
+  { src: "/collection/sets/set-08.webp", w: 1013, h: 760, alt: "Кремовый жакет, девушка смотрит вниз" },
+];
+
 export default function Collection() {
   return (
     <>
@@ -64,6 +77,23 @@ export default function Collection() {
           </ul>
         </div>
         <p className="bz-up">Вся коллекция создана в технике апсайклинга: из обрезков тканей с производств, с ручной сборкой фактур и вышивкой.</p>
+      </section>
+
+      {/* комплекты, сшитые под пальто коллекции; слова автора — из её поста */}
+      <section className="band bz-sets">
+        <div className="wrap">
+          <small className="bz-eyebrow dark">на гребне абсурда</small>
+          <h2 data-reveal>Комплекты под пальто</h2>
+          <figure className="bz-sets-note" data-reveal>
+            <blockquote>Посмотрите, как красиво смотрятся комплекты, которые я сшила под свои пальто 🎀🐚</blockquote>
+            <figcaption>Всю коллекцию я отшиваю сама — набираюсь опыта, чтобы реализовать дальнейшие планы.</figcaption>
+          </figure>
+          <div className="bz-sets-grid">
+            {SETS.map((p, k) => (
+              <img key={p.src} className={`s${k + 1}`} src={p.src} alt={p.alt} width={p.w} height={p.h} loading="lazy" decoding="async" data-reveal />
+            ))}
+          </div>
+        </div>
       </section>
 
       <section className="bz-outro">

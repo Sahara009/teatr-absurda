@@ -1,88 +1,100 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
+import { Sparkles } from "./Sparkles";
 
 /**
- * Первый экран: иллюстрация-мастерская на сцене, бархатные шторы по бокам.
- * Объём: сцена слегка поворачивается за курсором (perspective + rotate),
- * а слои (небо, шторы, золотая пыль) смещаются с разной скоростью.
- * На телефоне — от наклона устройства (если браузер даёт без запроса), иначе статично.
+ * Первый экран — «замочная скважина»: бордовая стена со сквозным проёмом в форме скважины,
+ * сквозь проём идёт видео бренда. По бокам название, текст и кнопки.
+ * При прокрутке экран закреплён, а скважина растёт — мы «входим» в неё: видео заполняет весь экран,
+ * текст расходится в стороны, и дальше начинается сайт.
+ * Стена — один слой с CSS-маской (public/hero/keyhole.svg, края размыты), размер маски задаёт переменная --s.
+ * Видео: hero-1080.mp4 для компьютера, hero-720.mp4 для телефона.
  */
-export function AtelierHero({ children }: { children: ReactNode }) {
+// Скважина: круг r=21 с центром (30, 60) в рамке 60×120, ножка до низа экрана (public/hero/keyhole.svg).
+// Центр круга стоит на 42% высоты экрана; при входе скважина растёт вокруг этого центра.
+const CY = 0.42;
+
+// Видео за скважиной. Пока пусто — за проёмом тёмная глубина со светом.
+// Чтобы поставить ролик: положить файлы в public/hero и вписать пути, например
+// { desktop: "/hero/hero-1080.mp4", mobile: "/hero/hero-720.mp4", poster: "/hero/hero-poster.jpg" }
+const VIDEO = null as { desktop: string; mobile: string; poster: string } | null;
+
+export function AtelierHero({ children }: { children?: ReactNode }) {
   const ref = useRef<HTMLElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
 
+  // видео: лёгкая версия для узких экранов; при «уменьшить движение» остаётся постер
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
+    const v = video.current;
+    if (!v || !VIDEO) return;
+    v.src = matchMedia("(max-width: 900px)").matches ? VIDEO.mobile : VIDEO.desktop;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    v.play().catch(() => {});
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); });
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
 
-    let tx = 0, ty = 0, x = 0, y = 0, raf = 0, visible = true;
-    const tick = () => {
-      x += (tx - x) * 0.08;
-      y += (ty - y) * 0.08;
-      el.style.setProperty("--px", x.toFixed(4));
-      el.style.setProperty("--py", y.toFixed(4));
-      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.0005 && visible ? requestAnimationFrame(tick) : 0;
+  // вход в скважину по прокрутке
+  useEffect(() => {
+    const el = ref.current, tr = track.current;
+    if (!el || !tr) return;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0, S = 8;
+    const measure = () => {
+      // во сколько раз увеличить скважину, чтобы её круг закрыл весь экран
+      const kh = parseFloat(getComputedStyle(el).getPropertyValue("--khpx")) || innerHeight * 1.16;
+      const r = kh * (21 / 120);
+      S = Math.max(2, (Math.hypot(innerWidth / 2, innerHeight * Math.max(CY, 1 - CY)) / r) * 1.12);
     };
-    const kick = () => { if (!raf && visible) raf = requestAnimationFrame(tick); };
-
-    const onMove = (e: PointerEvent) => {
-      if (e.pointerType === "touch") return;
-      const r = el.getBoundingClientRect();
-      tx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
-      ty = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
-      kick();
+    const upd = () => {
+      raf = 0;
+      const r = tr.getBoundingClientRect();
+      const run = Math.max(1, tr.offsetHeight - innerHeight);
+      const p = reduce ? 0 : Math.min(1, Math.max(0, -r.top / run));
+      const e = p * p * p * 0.35 + p * p * 0.65; // медленный старт, быстрый вход
+      el.style.setProperty("--p", p.toFixed(4));
+      el.style.setProperty("--s", (1 + e * (S - 1)).toFixed(4));
     };
-    const onLeave = () => { tx = 0; ty = 0; kick(); };
-
-    let base: number | null = null;
-    const onTilt = (e: DeviceOrientationEvent) => {
-      if (e.gamma == null || e.beta == null) return;
-      if (base == null) base = e.beta;
-      tx = Math.max(-1, Math.min(1, e.gamma / 20));
-      ty = Math.max(-1, Math.min(1, (e.beta - base) / 20));
-      kick();
-    };
-
-    const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) kick(); });
-    io.observe(el);
-
-    const coarse = matchMedia("(pointer: coarse)").matches;
-    el.addEventListener("pointermove", onMove, { passive: true });
-    el.addEventListener("pointerleave", onLeave);
-    // iOS требует разрешения на датчики — там просто остаётся статичная сцена
-    const needsPerm = typeof (DeviceOrientationEvent as unknown as { requestPermission?: unknown }).requestPermission === "function";
-    if (coarse && !needsPerm) window.addEventListener("deviceorientation", onTilt, { passive: true });
-
-    return () => {
-      cancelAnimationFrame(raf);
-      io.disconnect();
-      el.removeEventListener("pointermove", onMove);
-      el.removeEventListener("pointerleave", onLeave);
-      window.removeEventListener("deviceorientation", onTilt);
-    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(upd); };
+    const resize = () => { el.style.setProperty("--khpx", String(innerHeight * 1.16)); measure(); upd(); };
+    resize();
+    addEventListener("scroll", on, { passive: true });
+    addEventListener("resize", resize);
+    return () => { removeEventListener("scroll", on); removeEventListener("resize", resize); cancelAnimationFrame(raf); };
   }, []);
 
   return (
-    <section ref={ref} className="band stage atelier ruffle" data-spot>
-      <div className="at-sky" aria-hidden />
-      <div className="at-stage" aria-hidden>
-        <div className="at-tilt">
-          <picture>
-            {/* картинка увеличена нейросетью в 2 раза; большим экранам — крупная версия */}
-            <source media="(max-width:760px)" srcSet="/hero/atelier-900.webp" />
-            <source media="(min-width:1500px), (min-resolution:1.5dppx)" srcSet="/hero/atelier-2400.webp" />
-            <img src="/hero/atelier.webp" alt="" width={1600} height={1165} fetchPriority="high" decoding="async" />
-          </picture>
-          <span className="at-glow l" />
-          <span className="at-glow r" />
+    <section ref={ref} className="kh">
+      <div className="kh-track" ref={track}>
+      <div className="kh-sticky">
+        {VIDEO ? (
+          <video ref={video} className="kh-video" muted loop playsInline preload="metadata" poster={VIDEO.poster} aria-hidden tabIndex={-1} />
+        ) : (
+          <div className="kh-video kh-empty" aria-hidden />
+        )}
+        <div className="kh-tint" aria-hidden />
+        <div className="kh-wall" aria-hidden>
+          <Sparkles preset="heroFar" />
         </div>
+        <div className="kh-left">
+          <small className="kh-eyebrow">апсайклинг &amp; ресайклинг</small>
+          <h1><span>Театр</span> <span>Абсурда</span></h1>
+          <p><span>аксессуары и одежда,</span> <span>сшитые с любовью</span></p>
+        </div>
+        <div className="kh-right">
+          <p>Максималистичные театральные вещи из производственных тканей — уникальные, как билет на премьеру.</p>
+          <div className="kh-cta">
+            <Link className="btn" href="/catalog">В каталог</Link>
+            <Link className="kh-link" href="/about">О нас →</Link>
+          </div>
+        </div>
+        <span className="kh-hint" aria-hidden>листайте — войдите внутрь</span>
       </div>
-      <div className="at-dust" aria-hidden>
-        {Array.from({ length: 10 }, (_, i) => <i key={i} />)}
       </div>
-      <img className="at-cur l" src="/hero/curtain-l.webp" alt="" aria-hidden />
-      <img className="at-cur r" src="/hero/curtain-r.webp" alt="" aria-hidden />
       {children}
     </section>
   );

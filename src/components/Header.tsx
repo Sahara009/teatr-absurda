@@ -86,11 +86,9 @@ export function Header() {
         <div className="hdr-tools">
         <button className="iconbtn" onClick={() => setSearch(true)} aria-label="Поиск">
           <HandSearch />
-          <span className="hand-label">поиск</span>
         </button>
         <Link className="iconbtn cart-ico" id="cart-icon" href="/cart" aria-label={`Корзина, товаров: ${count}`}>
           <HandCart />
-          <span className="hand-label">корзина</span>
           {count > 0 && <b className="cart-count" suppressHydrationWarning>{count}</b>}
         </Link>
         <button className={`burger${menu ? " x" : ""}`} onClick={() => setMenu((v) => !v)} aria-label={menu ? "Закрыть меню" : "Открыть меню"} aria-expanded={menu} aria-controls="mmenu">

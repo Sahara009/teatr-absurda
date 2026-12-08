@@ -1,11 +1,13 @@
 import Link from "next/link";
-import { SleepyCat } from "./Deco";
+import { Sparkles } from "./Sparkles";
+import { NeonSign } from "./NeonSign";
 import { SELLER } from "@/lib/seller";
 
 export function Footer() {
   return (
     <footer className="band ftr">
-      <SleepyCat />
+      <Sparkles preset="night" />
+      <NeonSign />
       <nav aria-label="Информация">
         <Link href="/catalog">Каталог</Link>
         <Link href="/about">О бренде</Link>

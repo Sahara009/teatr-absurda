@@ -20,12 +20,12 @@ export function ProductCard({ p }: { p: ProductView }) {
         <span className="soldout gone">Нашла хозяйку</span>
       ) : (
         <>
-          {(p.badge || p.unique) && <span className="tag burst"><span>{p.badge || "Одна такая"}</span></span>}
+          {/* все вещи в единственном экземпляре, поэтому метку «Одна такая» не показываем — только «Новинка» и т. п. */}
+          {p.badge && <span className="tag burst"><span>{p.badge}</span></span>}
           {sold && <span className="soldout">Нет в наличии</span>}
         </>
       )}
       <h3><Link href={`/product/${p.slug}`}>{p.title}</Link></h3>
-      <p>{p.description.length > 70 ? p.description.slice(0, 68) + "…" : p.description}</p>
       <div className="row">
         <span className="price">
           {rub(p.price)}

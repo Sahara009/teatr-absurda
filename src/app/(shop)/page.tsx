@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import { prisma } from "@/lib/db";
 import { CATEGORIES, onStage, toView } from "@/lib/catalog";
 import { ProductCard } from "@/components/ProductCard";
@@ -7,8 +6,15 @@ import { Star } from "@/components/Star";
 import { ArchBulbs } from "@/components/fx/ArchBulbs";
 import { FX } from "@/lib/fx";
 import { rub } from "@/lib/catalog";
-import { DecoImg, Plaque } from "@/components/Deco";
+import { Plaque } from "@/components/Deco";
 import { Spotlight } from "@/components/Spotlight";
+import { Sparkles } from "@/components/Sparkles";
+import { DreamPath } from "@/components/DreamPath";
+import { ProgramLine } from "@/components/ProgramLine";
+import { Greenroom } from "@/components/Greenroom";
+import { FilmStrip } from "@/components/FilmStrip";
+import { HeartsShow } from "@/components/HeartsShow";
+import { MadeWithLove } from "@/components/MadeWithLove";
 import { PlaceCard } from "@/components/PlaceCard";
 import { AtelierHero } from "@/components/AtelierHero";
 import { BrizTeaserSide, BrizWipe } from "@/components/Briz";
@@ -17,14 +23,7 @@ import { upcomingPlaces } from "@/lib/offline";
 
 export const dynamic = "force-dynamic";
 
-const actImages: Record<string, string> = { acc: "/products/p2.jpg", suit: "/products/p5.jpg", out: "/products/p3.jpg" };
 
-const GREENROOM = [
-  { t: "Шьём вручную", d: "Каждый рюш собираем по сантиметру, поэтому вещи живут долго и не повторяются." },
-  { t: "Вторая роль", d: "Драп от пальто, подаренные отрезы и обрезки с производств: ткань получает новую жизнь, а не уходит в мусор." },
-  { t: "Доставка СДЭК", d: "По всей России. Упакуем как подарок, трек-номер пришлём на почту." },
-  { t: "Одна на сцене", d: "Многие модели существуют в единственном экземпляре. Понравилась — не ждите антракта." },
-];
 
 export default async function Home() {
   const products = (await prisma.product.findMany({ where: onStage, orderBy: [{ sort: "asc" }, { id: "desc" }], take: 8 })).map(toView);
@@ -35,7 +34,6 @@ export default async function Home() {
   return (
     <>
       <AtelierHero>
-        <h1 className="sr-only">Театр Абсурда — костюмы, сумки, верхняя одежда</h1>
         <div className="ticker wrap">
           <span>✦ ручная работа</span>
           <span>✦ доставка СДЭК по всей России</span>
@@ -43,21 +41,8 @@ export default async function Home() {
         </div>
       </AtelierHero>
 
-      <section className="band acts circus ruffle" id="acts">
-        <div className="wrap">
-          <h2 data-reveal className="sign flourish"><DecoImg name="spiral" className="spiral" />Программа вечера</h2>
-          <p className="acts-lead" data-reveal>
-            <b>Костюмы, сумки, верхняя одежда.</b> Рюши, бархат, жемчуг и немного цирка. Каждая вещь сшита вручную и выходит на сцену в единственном экземпляре или малым тиражом.
-          </p>
-          <div className={`grid n${acts.length}`}>
-            {acts.map((c) => (
-              <Link key={c.id} className="act" data-reveal href={`/catalog?cat=${c.id}`}>
-                <Image src={actImages[c.id]} alt="" width={700} height={900} sizes="(max-width:760px) 90vw, 400px" />
-                <div className="cap"><small>{c.act}</small><h3>{c.title}</h3></div>
-              </Link>
-            ))}
-          </div>
-        </div>
+      <section className="band program-band" id="acts">
+        <ProgramLine acts={acts.map((c) => ({ id: c.id, title: c.title, act: c.act }))} />
       </section>
 
       <BrizWipe photos={[0, 2, 5, 9, 4]} per={55} side={<BrizTeaserSide />} />
@@ -74,37 +59,27 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="band look ruffle">
-        <div className="wrap lookin">
-          <div className="look-ph">
-            <Image src="/products/p6.jpg" alt="Розовый костюм на фоне бархатного занавеса" width={700} height={900} sizes="(max-width:760px) 90vw, 600px" />
-            <DecoImg name="bow" className="look-bow" />
-          </div>
-          <div data-reveal>
-            <h2>Театр, где абсурд — это норма</h2>
-            <p>Мы шьём вещи, в которых обычный вторник превращается в премьеру. Сердца с жемчугом, рукава-фонарики, бархат со звёздами и лоскутные сумки: всё, что не встретишь в масс-маркете.</p>
-            <Link className="btn" href="/about">О бренде</Link>
-          </div>
+      <HeartsShow />
+
+      <section className="band who has-spk deco-host" id="who">
+        <Sparkles preset="light" className="on-light" />
+        <div className="wrap who-head" data-reveal>
+          <small className="who-eyebrow">кто мы</small>
+          <h2>Театр, где абсурд — это норма</h2>
+        </div>
+        <FilmStrip />
+        <div className="wrap who-text" data-reveal>
+          <p className="who-lead">«Театр Абсурда» — это апсайклинг &amp; ресайклинг бренд аксессуаров и одежды, который занимается переработкой производственных тканей и текстиля.</p>
+          <p>Бренд создаёт максималистичные театральные дизайнерские изделия — <em>уникальные, сшитые с любовью</em> и индивидуальным подходом к созданию вашего аксессуара мечты.</p>
+          <Link className="btn velvet" href="/about">О бренде</Link>
         </div>
       </section>
+
+      <MadeWithLove />
 
       <Spotlight />
 
-      <section className="band greenroom deco-host">
-        <div className="wrap">
-          <Plaque sub="пишем от руки, как в старом театре">Записки из гримёрки</Plaque>
-          <div className="gr-board">
-            <img className="gr-scissors" src="/deco/scissors.webp" alt="" width={393} height={550} loading="lazy" decoding="async" aria-hidden />
-            {GREENROOM.map((n, k) => (
-              <article key={n.t} className={`gr-card c${k + 1}`} data-reveal>
-                <h3>{n.t}</h3>
-                <p>{n.d}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-        <DecoImg name="lace-corner" className="lace-br" />
-      </section>
+      <Greenroom />
 
 
       {places.length > 0 && (
@@ -119,6 +94,7 @@ export default async function Home() {
         </section>
       )}
 
+      <DreamPath />
       <HowToBuy />
       <ContactLetter />
     </>
