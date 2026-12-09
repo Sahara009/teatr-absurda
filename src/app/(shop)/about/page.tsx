@@ -16,7 +16,7 @@ export default function About() {
     <>
       <section className="band phead circus ruffle has-spk">
         <Sparkles />
-        <small>Знакомство с труппой</small>
+        <small>Знакомство за кулисами</small>
         <h1>О бренде</h1>
       </section>
       <section className="band about deco-host has-spk">
@@ -35,7 +35,7 @@ export default function About() {
       </section>
       <section className="band brown-band ruffle" style={{ ["--edge" as string]: "var(--brown)" }}>
         <div className="wrap">
-          <h2 data-reveal>Три правила труппы</h2>
+          <h2 data-reveal>Три правила театра</h2>
           <div className="steps three">
             {VALUES.map((v) => (
               <div className="step" key={v.t} data-reveal><h3>{v.t}</h3><p>{v.d}</p></div>

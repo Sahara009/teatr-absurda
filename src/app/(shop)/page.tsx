@@ -19,6 +19,7 @@ import { PlaceCard } from "@/components/PlaceCard";
 import { AtelierHero } from "@/components/AtelierHero";
 import { BrizTeaserSide, BrizWipe } from "@/components/Briz";
 import { ContactLetter } from "@/components/ContactLetter";
+import { Certificates } from "@/components/Certificates";
 import { upcomingPlaces } from "@/lib/offline";
 
 export const dynamic = "force-dynamic";
@@ -60,6 +61,8 @@ export default async function Home() {
       </section>
 
       <HeartsShow />
+
+      <Certificates />
 
       <section className="band who has-spk deco-host" id="who">
         <Sparkles preset="light" className="on-light" />

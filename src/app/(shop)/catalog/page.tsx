@@ -38,7 +38,7 @@ export default async function Catalog({ searchParams }: { searchParams: Promise<
   return (
     <>
       <section className="band phead circus ruffle">
-        <small>{archive ? "Архив труппы" : valid ? CATEGORIES.find((c) => c.id === valid)?.act : "Вся программа"}</small>
+        <small>{archive ? "Архив" : valid ? CATEGORIES.find((c) => c.id === valid)?.act : "Вся программа"}</small>
         <h1>{term ? `Поиск: «${term}»` : archive ? "Было на сцене" : valid ? categoryTitle(valid) : "Каталог"}</h1>
         {archive && <p className="phead-note">Эти вещи уже нашли хозяек. Каждая была в одном экземпляре, но похожую можно заказать: откройте вещь и нажмите «Сшить похожую».</p>}
         {term && <p><Link className="chip" href={q({ q: undefined })} style={{ color: "var(--cream)" }}>Сбросить поиск</Link></p>}
